@@ -16,6 +16,22 @@ export const metadata: Metadata = {
 export const revalidate = 60
 
 const photoOf = (photo: unknown, path?: string | null) => (photo && typeof photo === 'object' && (photo as Media).url ? (photo as Media).url! : path || null)
+// A profile's paragraphs. The first one is shown; the rest open with Read more. A profile written as one long
+// paragraph is split after its first sentences, so every long profile gets Read more, not only those with paragraphs.
+const ABBR = /(?:^|\s)(?:Dr|Mr|Mrs|Ms|Prof|St|Jr|Sr|No|vs|e\.g|i\.e|[A-Z])\.$/
+function bioParts(bio: string): string[] {
+  const paras = bio.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+  if (paras.length !== 1 || paras[0]!.length <= 320) return paras
+  const text = paras[0]!
+  let cut = -1
+  for (const m of text.matchAll(/[.!?]["”’)]?\s+(?=["“(]?[A-Z])/g)) {
+    const end = m.index! + m[0].trimEnd().length
+    if (ABBR.test(text.slice(0, end))) continue
+    if (end >= 180) { cut = end; break }
+  }
+  if (cut < 0 || text.length - cut < 80) return paras
+  return [text.slice(0, cut).trim(), text.slice(cut).trim()]
+}
 const initials = (name: string) => name.replace(/^(Dr|Prof|Mr|Ms|Mrs)\.?\s+/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
 
 export default async function AdvisoryPage() {
@@ -35,7 +51,7 @@ export default async function AdvisoryPage() {
       <section className="sec">
         <div className="wrap stack g32">
           {docs.map((a) => {
-            const paras = (a.bio || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+            const paras = bioParts(a.bio || '')
             const photo = photoOf(a.photo, a.photoPath)
             const anchor = `adv-${a.id}`
             return (
