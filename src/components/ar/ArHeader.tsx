@@ -102,6 +102,10 @@ export function ArHeader({ member = null }: { member?: { name: string; initials:
                           <span className="join-ic" style={{ background: '#DDF0F6', color: '#1C6E8A' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10.5V17M8 7.5v.01M12 17v-6.5M12 13.5c0-1.7 1-3 2.5-3S17 11.5 17 13v4"></path></svg></span>
                           <span className="stack"><span>تابعنا على لينكدإن</span><span className="join-sub">يفتح لينكدإن</span></span>
                         </a>
+                        <a role="menuitem" className="join-item" href={SOCIAL.youtube} target="_blank" rel="noopener noreferrer">
+                          <span className="join-ic" style={{ background: '#FBE4E1', color: '#B42318' }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"></rect><path d="m10 9.5 4.5 2.5-4.5 2.5z"></path></svg></span>
+                          <span className="stack"><span>شاهدنا على يوتيوب</span><span className="join-sub">يفتح يوتيوب</span></span>
+                        </a>
                       </div>
                     )}
                   </span>
@@ -130,6 +134,7 @@ export function ArHeader({ member = null }: { member?: { name: string; initials:
                     <>
                       <a className="btn btn-p btn-lg" href={SOCIAL.whatsapp} target="_blank" rel="noopener">انضم إلى مجموعة واتساب</a>
                       <a className="btn btn-s btn-lg" href={SOCIAL.linkedin} target="_blank" rel="noopener">تابعنا على لينكدإن</a>
+                      <a className="btn btn-s btn-lg" href={SOCIAL.youtube} target="_blank" rel="noopener noreferrer">شاهدنا على يوتيوب</a>
                       <Link className="btn btn-t btn-lg" href="/login">تسجيل الدخول</Link>
                     </>
                   )}
