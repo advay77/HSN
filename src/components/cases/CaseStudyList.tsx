@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 export type CaseStudyRow = {
   slug: string
   title: string
+  poster: boolean
   cat: string
   organization: string
   metric: string
@@ -19,8 +20,8 @@ export function CaseStudyList({ rows }: { rows: CaseStudyRow[] }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<Record<string, boolean>>(rows[0] ? { [rows[0].slug]: true } : {})
   const ql = q.trim().toLowerCase()
-  const shown = rows.filter((c) => !ql || `${c.title} ${c.cat} ${c.organization} ${c.summary}`.toLowerCase().includes(ql))
-  const countLabel = shown.length + (shown.length === 1 ? ' case study' : ' case studies')
+  const shown = rows.filter((c) => !ql || `${c.title} ${c.poster ? 'poster' : ''} ${c.cat} ${c.organization} ${c.summary}`.toLowerCase().includes(ql))
+  const countLabel = shown.length + (shown.length === 1 ? ' result' : ' results')
 
   return (
     <div className="wrap stack g24">
@@ -43,7 +44,7 @@ export function CaseStudyList({ rows }: { rows: CaseStudyRow[] }) {
               <li key={c.slug} className={isOpen ? 'cs-item open' : 'cs-item'}>
                 <button className="cs-head" aria-expanded={isOpen} onClick={() => setOpen({ ...open, [c.slug]: !isOpen })}>
                   <span className="cs-swatch" style={{ background: c.color }} aria-hidden="true"></span>
-                  <span className="cs-t"><span className="cs-tt">{c.title}</span><span className="cs-ts">{[c.cat, c.organization ? `By ${c.organization}` : ''].filter(Boolean).join(' · ')}</span></span>
+                  <span className="cs-t"><span className="cs-tt">{c.title}</span><span className="cs-ts">{[c.poster ? 'Poster' : '', c.cat, c.organization ? `By ${c.organization}` : ''].filter(Boolean).join(' · ')}</span></span>
                   <span className="cs-m"><span className="cs-mm">{c.metric}</span><span className="cs-mu">{c.unit}</span></span>
                   <svg className={isOpen ? 'cs-chev up' : 'cs-chev'} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#134E5E" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
                 </button>
@@ -53,7 +54,7 @@ export function CaseStudyList({ rows }: { rows: CaseStudyRow[] }) {
                       <p>{c.summary}</p>
                       {c.metric && <span className="row g8 small muted"><strong style={{ color: '#0B6B3A' }}>{c.metric}</strong>{c.unit}</span>}
                     </div>
-                    <Link className="btn btn-p" href={`/case-studies/${c.slug}`}>Read full case study<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></Link>
+                    <Link className="btn btn-p" href={`/case-studies/${c.slug}`}>{c.poster ? 'View poster' : 'Read full case study'}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></Link>
                   </div>
                 )}
               </li>

@@ -35,7 +35,7 @@ export default async function AdminCasesPage({ searchParams }: { searchParams: P
       slug: cs.slug || '',
       title: cs.title,
       cat: cs.category ?? '',
-      region: cs.region || '',
+      kind: cs.kind === 'poster' ? 'Poster' : 'Case study',
       when: dayLabel(cs.createdAt),
       by: cs.submittedBy?.name || 'Unknown',
       email: cs.submittedBy?.email || '',
@@ -56,7 +56,7 @@ export default async function AdminCasesPage({ searchParams }: { searchParams: P
       title: cs.title,
       org: cs.organization || '',
       cat: cs.category ?? '',
-      region: cs.region || '',
+      kind: cs.kind === 'poster' ? 'Poster' : 'Case study',
       impact: imp ? `${imp.value} ${imp.label}` : '',
       when: dayLabel(cs.publishedAt),
     }
@@ -71,6 +71,7 @@ export default async function AdminCasesPage({ searchParams }: { searchParams: P
     title: cs.title,
     org: cs.organization || cs.submittedBy?.name || '',
     cat: cs.category ?? '',
+    kind: cs.kind === 'poster' ? 'Poster' : 'Case study',
     status: STATUS[cs.status]?.[0] ?? cs.status,
     statusCls: STATUS[cs.status]?.[1] ?? 'bdg b-reg',
     when: dayLabel(cs.updatedAt),
@@ -82,8 +83,8 @@ export default async function AdminCasesPage({ searchParams }: { searchParams: P
         initial={admin.initial}
         rightTag="span"
         rightClass="row g8"
-        left={<div className="stack g4"><h1 className="h2" style={{ margin: 0 }}>Case studies</h1><span className="small muted">Review submissions before they appear on the website</span></div>}
-        actions={<Link className="btn btn-p btn-sm" href="/admin/case-studies/new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add case study</Link>}
+        left={<div className="stack g4"><h1 className="h2" style={{ margin: 0 }}>Case studies</h1><span className="small muted">Case studies and posters. Review submissions before they appear on the website</span></div>}
+        actions={<Link className="btn btn-p btn-sm" href="/admin/case-studies/new"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add case study or poster</Link>}
       />
       <main className="amain">
         <CaseQueue

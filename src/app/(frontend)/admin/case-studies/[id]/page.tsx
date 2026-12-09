@@ -4,7 +4,7 @@ import React from 'react'
 
 import '@/app/(frontend)/styles/pages/admin-editor.css'
 
-import { CASE_CATEGORIES, CASE_REGIONS } from '@/collections/CaseStudies'
+import { CASE_CATEGORIES } from '@/collections/CaseStudies'
 import { AdminTopbar } from '@/components/admin/AdminTopbar'
 import { CaseEditor } from '@/components/admin/cases/CaseEditor'
 import { requireAdmin } from '@/lib/admin/auth'
@@ -43,7 +43,6 @@ export default async function EditCaseStudyPage({ params, searchParams }: { para
           id={num}
           initial={toForm(cs)}
           categories={CASE_CATEGORIES}
-          regions={CASE_REGIONS}
           currentImage={currentFile(cs.image)}
           currentPdf={currentFile(cs.pdf)}
           attachments={attachmentsOf(cs)}

@@ -42,18 +42,28 @@ export default async function CaseStudyPage({ params, searchParams }: Props) {
   const gridCls = (n: number) => `wrap grid c${Math.min(Math.max(n, 2), 4)}`
 
   // Case study images were removed at HSN's request (Nov 2026); an older uploaded image is no longer shown.
-  const imageBlock = null
+  // A poster's image is the poster itself, so it is shown in full.
+  const isPoster = cs.kind === 'poster'
+  const poster = isPoster ? mediaOf(cs.image) : null
+  const imageBlock = poster?.url ? (
+    <figure className="stack g8" style={{ margin: 0 }}>
+      <a href={poster.url} target="_blank" rel="noopener" aria-label={`Open the poster “${cs.title}” at full size`}>
+        <img src={poster.url} alt={poster.alt || `Poster: ${cs.title}`} style={{ display: 'block', width: '100%', height: 'auto', borderRadius: '12px', border: '1px solid #D9D2C1' }} />
+      </a>
+      <figcaption className="small muted">Select the poster to open it at full size.</figcaption>
+    </figure>
+  ) : null
 
   return (
     <main>
       <section className="bg-teal" style={{ paddingBlock: '48px 56px' }}>
         <div className="wrap stack g24">
-          <div className="row g8">{cs.category && <span className="bdg b-cat">{cs.category}</span>}{cs.region && <span className="bdg b-reg">{cs.region}</span>}</div>
+          <div className="row g8">{isPoster && <span className="bdg b-reg">Poster</span>}{cs.category && <span className="bdg b-cat">{cs.category}</span>}{cs.country && <span className="bdg b-reg">{cs.country}</span>}</div>
           <h1 className="h1" style={{ color: '#FFFFFF', maxWidth: '980px' }}>{cs.title}</h1>
           <div className="row g24 small" style={{ color: '#DCE6E2' }}>
             {cs.organization && <span>By{' '}<strong style={{ color: '#FFFFFF' }}>{cs.organization}</strong></span>}
             {published && <span>Published {published}</span>}
-            <span>{readingMinutes(cs)} min read</span>
+            {!isPoster && <span>{readingMinutes(cs)} min read</span>}
           </div>
         </div>
       </section>
@@ -146,7 +156,7 @@ export default async function CaseStudyPage({ params, searchParams }: Props) {
               {related.map((r) => (
                 <Link key={r.id} className="card card-link" href={`/case-studies/${r.slug}`} style={{ flexDirection: 'row' }}>
                   <div style={{ width: '10px', flex: 'none', background: r.color || '#134E5E' }}></div>
-                  <div className="pad stack g8" style={{ flex: '1', minWidth: '0' }}><div className="row g8"><span className="bdg b-cat">{r.category}</span></div><span className="h5">{r.title}</span>{r.impacts?.[0] && <><span className="metric" style={{ fontSize: '24px', lineHeight: '30px' }}>{r.impacts[0].value}</span><span className="small muted strong">{r.impacts[0].label}</span></>}</div>
+                  <div className="pad stack g8" style={{ flex: '1', minWidth: '0' }}><div className="row g8">{r.kind === 'poster' && <span className="bdg b-reg">Poster</span>}{r.category && <span className="bdg b-cat">{r.category}</span>}</div><span className="h5">{r.title}</span>{r.impacts?.[0] && <><span className="metric" style={{ fontSize: '24px', lineHeight: '30px' }}>{r.impacts[0].value}</span><span className="small muted strong">{r.impacts[0].label}</span></>}</div>
                 </Link>
               ))}
             </div>

@@ -1,6 +1,6 @@
 'use server'
 
-import { CASE_CATEGORIES, CASE_REGIONS } from '@/collections/CaseStudies'
+import { CASE_CATEGORIES } from '@/collections/CaseStudies'
 import { toSlug } from '@/collections/fields/slug'
 import { getPayloadClient } from '@/lib/payload'
 import { rateLimit, TOO_MANY } from '@/lib/rate-limit'
@@ -41,7 +41,6 @@ export async function submitCaseStudy(_prev: SubmitCaseState, form: FormData): P
   const country = s('country')
   const title = s('title')
   const category = s('category')
-  const region = s('region')
   const summary = s('summary')
   const patientSafety = s('patientSafety')
 
@@ -103,12 +102,12 @@ export async function submitCaseStudy(_prev: SubmitCaseState, form: FormData): P
   await payload.create({
     collection: 'case-studies',
     data: {
+      kind: 'case-study',
       title,
       // Unique even when two people send the same title; the admin can tidy it before publishing.
       slug: `${toSlug(title)}-${Date.now().toString(36)}`,
       status: 'submitted',
       category: (CASE_CATEGORIES as readonly string[]).includes(category) ? (category as (typeof CASE_CATEGORIES)[number]) : undefined,
-      region: (CASE_REGIONS as readonly string[]).includes(region) ? (region as (typeof CASE_REGIONS)[number]) : undefined,
       country,
       organization,
       summary,

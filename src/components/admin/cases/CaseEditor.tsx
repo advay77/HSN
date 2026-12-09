@@ -8,10 +8,12 @@ import React, { useState, useTransition } from 'react'
 
 import { saveCaseStudy, type CaseForm } from '@/app/(frontend)/admin/case-studies/actions'
 import { addIcon, chevron, ErrorText, FilePicker, move, RowControls, type CurrentFile } from '@/components/admin/editor/EditorParts'
+import { COUNTRY_CODES } from '@/lib/regions'
 import { toUploadable } from '@/lib/uploads/client'
 
-type Tab = 'basics' | 'impact' | 'sections' | 'more' | 'submitter' | 'publish'
-const TABS: [Tab, string][] = [
+type Tab = 'basics' | 'impact' | 'sections' | 'more' | 'poster' | 'submitter' | 'publish'
+// A case study has the full write-up tabs; a poster has one tab for the poster file instead.
+const CASE_TABS: [Tab, string][] = [
   ['basics', 'Basics'],
   ['impact', 'Measured impact'],
   ['sections', 'Full case study'],
@@ -19,9 +21,23 @@ const TABS: [Tab, string][] = [
   ['submitter', 'Submitted by'],
   ['publish', 'Publishing'],
 ]
+const POSTER_TABS: [Tab, string][] = [
+  ['basics', 'Basics'],
+  ['poster', 'Poster file'],
+  ['submitter', 'Submitted by'],
+  ['publish', 'Publishing'],
+]
+const KINDS: [CaseForm['kind'], string][] = [
+  ['case-study', 'Case study'],
+  ['poster', 'Poster'],
+]
 // Which tab each server error key belongs to, so a failed save opens the right tab.
 const tabOfError = (key: string): Tab =>
-  key.startsWith('impact') ? 'impact' : key.startsWith('section') ? 'sections' : key.startsWith('lesson') ? 'more' : key === 'email' ? 'submitter' : key === 'slug' ? 'publish' : 'basics'
+  key.startsWith('impact') ? 'impact' : key.startsWith('section') ? 'sections' : key.startsWith('lesson') ? 'more' : key === 'poster' ? 'poster' : key === 'email' ? 'submitter' : key === 'slug' ? 'publish' : 'basics'
+
+// Every country (ISO 3166-1), named in English by the browser, sorted A to Z.
+const regionNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(['en'], { type: 'region' }) : null
+const COUNTRIES = Array.from(new Set(COUNTRY_CODES.map((c) => regionNames?.of(c) || c))).sort((a, b) => a.localeCompare(b, 'en'))
 
 const COLORS: [string, string][] = [
   ['#134E5E', 'Dark teal'],
@@ -38,11 +54,11 @@ const STATUSES: [CaseForm['status'], string, string][] = [
 ]
 
 const emptyCase = (): CaseForm => ({
+  kind: 'case-study',
   title: '',
   slug: '',
   status: 'draft',
   category: '',
-  region: '',
   country: '',
   organization: '',
   color: '#134E5E',
@@ -62,7 +78,6 @@ export function CaseEditor({
   id,
   initial,
   categories,
-  regions,
   currentImage,
   currentPdf,
   attachments,
@@ -72,7 +87,6 @@ export function CaseEditor({
   id: number | null
   initial: CaseForm | null
   categories: readonly string[]
-  regions: readonly string[]
   currentImage: CurrentFile
   currentPdf: CurrentFile
   attachments: { id: number; name: string; url: string }[]
@@ -125,6 +139,11 @@ export function CaseEditor({
         router.replace(`/admin/case-studies/${r.id}?saved=1`)
         return
       }
+      // A new file was uploaded: reload so the editor holds the saved file, and a later save keeps it.
+      if (image || pdf) {
+        window.location.assign(`/admin/case-studies/${r.id}?saved=1`)
+        return
+      }
       setImage(null)
       setPdf(null)
       setF((x) => ({ ...x, slug: r.slug }))
@@ -132,6 +151,11 @@ export function CaseEditor({
       router.refresh()
     })
 
+  const isPoster = f.kind === 'poster'
+  const tabs = isPoster ? POSTER_TABS : CASE_TABS
+  const noun = isPoster ? 'poster' : 'case study'
+  // An older value that is not in the list (typed before the dropdown) stays selectable.
+  const countries = f.country && !COUNTRIES.includes(f.country) ? [f.country, ...COUNTRIES] : COUNTRIES
   const errCount = Object.keys(errors).length
   const statusHint = STATUSES.find(([s]) => s === f.status)?.[2]
   const tabErr = (t: Tab) => Object.keys(errors).some((k) => k !== 'form' && tabOfError(k) === t)
@@ -144,7 +168,7 @@ export function CaseEditor({
         </div>
       )}
       <div className="cb-tabs" role="tablist">
-        {TABS.map(([t, label]) => (
+        {tabs.map(([t, label]) => (
           <button key={t} type="button" className={tab === t ? 'cb-tab on' : 'cb-tab'} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>
             {label}
             {tabErr(t) && <span className="cnt" style={{ marginInlineStart: '6px', background: '#FBE4E1', color: '#B3261E' }}>!</span>}
@@ -155,15 +179,22 @@ export function CaseEditor({
       {tab === 'basics' && (
         <div className="stack g24" style={{ maxWidth: '900px' }}>
           <fieldset className="cb-fs">
-            <legend>Top of the case study page</legend>
+            <legend>Top of the page</legend>
+            <div className="fld"><span className="lbl" id="cs-kind">Type</span>
+              <div className="seg self-start" role="group" aria-labelledby="cs-kind">
+                {KINDS.map(([k, label]) => (
+                  <button key={k} type="button" className={f.kind === k ? 'on' : ''} aria-pressed={f.kind === k} onClick={() => set('kind', k)}>{label}</button>
+                ))}
+              </div>
+              <span className="hint">{isPoster ? 'A poster is one image (with an optional PDF). Upload it in the “Poster file” tab.' : 'A case study has the full write-up: measured impact, sections and lessons.'}</span>
+            </div>
             <div className="fld"><label className="lbl" htmlFor="cs-t">Title <span className="req">*</span></label><input className={errors.title ? 'inp err' : 'inp'} id="cs-t" value={f.title} onChange={val((v) => set('title', v))} /><ErrorText>{errors.title}</ErrorText></div>
             <div className="grid c2" style={{ gap: '20px' }}>
-              <div className="fld"><label className="lbl" htmlFor="cs-c">Category <span className="req">*</span></label><span className="sel"><select className={errors.category ? 'inp err' : 'inp'} id="cs-c" value={f.category} onChange={val((v) => set('category', v))}><option value="">Choose a category</option>{categories.map((c) => <option key={c}>{c}</option>)}</select>{chevron}</span><ErrorText>{errors.category}</ErrorText></div>
-              <div className="fld"><label className="lbl" htmlFor="cs-r">Region <span className="opt-t">(optional)</span></label><span className="sel"><select className={errors.region ? 'inp err' : 'inp'} id="cs-r" value={f.region} onChange={val((v) => set('region', v))}><option value="">No region</option>{regions.map((c) => <option key={c}>{c}</option>)}</select>{chevron}</span><ErrorText>{errors.region}</ErrorText></div>
+              <div className="fld"><label className="lbl" htmlFor="cs-c">Category <span className="opt-t">(optional)</span></label><span className="sel"><select className={errors.category ? 'inp err' : 'inp'} id="cs-c" value={f.category} onChange={val((v) => set('category', v))}><option value="">No category</option>{categories.map((c) => <option key={c}>{c}</option>)}</select>{chevron}</span><ErrorText>{errors.category}</ErrorText></div>
               <div className="fld"><label className="lbl" htmlFor="cs-o">Organization / hospital</label><input className="inp" id="cs-o" value={f.organization} onChange={val((v) => set('organization', v))} /><span className="hint">Shown as “By …” on the website.</span></div>
-              <div className="fld"><label className="lbl" htmlFor="cs-co">Country</label><input className="inp" id="cs-co" value={f.country} onChange={val((v) => set('country', v))} /></div>
+              <div className="fld"><label className="lbl" htmlFor="cs-co">Country</label><span className="sel"><select className="inp" id="cs-co" value={f.country} onChange={val((v) => set('country', v))}><option value="">No country</option>{countries.map((c) => <option key={c}>{c}</option>)}</select>{chevron}</span></div>
             </div>
-            <div className="fld"><label className="lbl" htmlFor="cs-s">Summary <span className="req">*</span></label><textarea className={errors.summary ? 'inp err' : 'inp'} id="cs-s" value={f.summary} onChange={val((v) => set('summary', v))} style={{ minHeight: '110px' }}></textarea><span className="hint">Shown when the row is opened on the Case Studies page.</span><ErrorText>{errors.summary}</ErrorText></div>
+            <div className="fld"><label className="lbl" htmlFor="cs-s">Summary <span className="req">*</span></label><textarea className={errors.summary ? 'inp err' : 'inp'} id="cs-s" value={f.summary} onChange={val((v) => set('summary', v))} style={{ minHeight: '110px' }}></textarea><span className="hint">{isPoster ? 'A short description of the poster, shown on the Case Studies page.' : 'Shown when the row is opened on the Case Studies page.'}</span><ErrorText>{errors.summary}</ErrorText></div>
             <div className="fld"><span className="lbl" id="cs-col">Colour in the list</span>
               <div className="seg self-start" role="group" aria-labelledby="cs-col" style={{ flexWrap: 'wrap', maxWidth: '100%' }}>
                 {COLORS.map(([c, label]) => (
@@ -257,6 +288,20 @@ export function CaseEditor({
         </div>
       )}
 
+      {tab === 'poster' && (
+        <div className="stack g24" style={{ maxWidth: '900px' }}>
+          <fieldset className="cb-fs">
+            <legend>Poster</legend>
+            <FilePicker label="Poster image" hint="JPG or PNG. Shown full width on the poster’s page; visitors can open it at full size." accept="image/*" current={img} chosen={image} onChoose={(file) => { setImage(file); setDirty(true) }} onRemove={() => { setImage(null); setImg(null); setDirty(true) }} />
+            <ErrorText>{errors.poster}</ErrorText>
+          </fieldset>
+          <fieldset className="cb-fs">
+            <legend>Downloadable PDF</legend>
+            <FilePicker label="Poster as a PDF (optional)" hint="Visitors get a “Download PDF” button." accept="application/pdf" current={doc} chosen={pdf} onChoose={(file) => { setPdf(file); setDirty(true) }} onRemove={() => { setPdf(null); setDoc(null); setDirty(true) }} />
+          </fieldset>
+        </div>
+      )}
+
       {tab === 'submitter' && (
         <div className="stack g24" style={{ maxWidth: '900px' }}>
           <fieldset className="cb-fs">
@@ -288,9 +333,9 @@ export function CaseEditor({
       )}
 
       <div className="row g12 mstack" style={{ paddingTop: '8px', borderTop: '1px solid #D9D2C1' }}>
-        <button type="button" className="btn btn-p" disabled={pending} onClick={save}>{pending ? 'Saving…' : id ? 'Save case study' : 'Create case study'}</button>
+        <button type="button" className="btn btn-p" disabled={pending} onClick={save}>{pending ? 'Saving…' : id ? `Save ${noun}` : `Create ${noun}`}</button>
         {id && f.slug && <a className="btn btn-s" href={`/case-studies/${f.slug}${f.status === 'published' ? '' : '?preview=1'}`} target="_blank" rel="noopener">{f.status === 'published' ? 'View on website' : 'Preview'}</a>}
-        <Link className="btn btn-t" href="/admin/case-studies">Back to case studies</Link>
+        <Link className="btn btn-t" href="/admin/case-studies">Back to the list</Link>
         <span className="small muted" role="status">{dirty ? 'Unsaved changes' : ''}</span>
       </div>
       {savedText && !dirty && <div className="note note-ok" role="status"><span><strong>{savedText}</strong></span></div>}

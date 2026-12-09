@@ -12,7 +12,7 @@ export type QueueItem = {
   slug: string
   title: string
   cat: string
-  region: string
+  kind: string
   when: string
   by: string
   email: string
@@ -22,8 +22,8 @@ export type QueueItem = {
   summary: string
   files: { name: string; url: string }[]
 }
-export type PublishedRow = { id: number; slug: string; title: string; org: string; cat: string; region: string; impact: string; when: string }
-export type OtherRow = { id: number; title: string; org: string; cat: string; status: string; statusCls: string; when: string }
+export type PublishedRow = { id: number; slug: string; title: string; org: string; cat: string; kind: string; impact: string; when: string }
+export type OtherRow = { id: number; title: string; org: string; cat: string; kind: string; status: string; statusCls: string; when: string }
 
 type Decision = 'published' | 'returned' | 'rejected'
 const fileIcon = (
@@ -105,7 +105,7 @@ export function CaseQueue({ initialTab, queue, published, other }: { initialTab:
               <article key={q.id} className="qcard">
                 <div className="row between top g12">
                   <div className="stack g8">
-                    <div className="row g8"><span className="bdg b-cat">{q.cat}</span>{q.region && <span className="bdg b-reg">{q.region}</span>}<span className="small muted">Submitted {q.when}</span></div>
+                    <div className="row g8"><span className="bdg b-reg">{q.kind}</span>{q.cat && <span className="bdg b-cat">{q.cat}</span>}<span className="small muted">Submitted {q.when}</span></div>
                     <h2 className="h4" style={{ margin: 0 }}>{q.title}</h2>
                     <span className="small">By{' '}<strong>{q.by}</strong>{q.org && <>{' '}· {q.org}</>}</span>
                   </div>
@@ -165,10 +165,10 @@ export function CaseQueue({ initialTab, queue, published, other }: { initialTab:
           {published.length > 0 && (
             <table className="atbl m">
               <caption className="sr">Published case studies</caption>
-              <thead><tr><th scope="col">Case study</th><th scope="col">Category</th><th scope="col">Region</th><th scope="col">Impact</th><th scope="col">Published</th><th scope="col"><span className="sr">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">Case study</th><th scope="col">Type</th><th scope="col">Category</th><th scope="col">Impact</th><th scope="col">Published</th><th scope="col"><span className="sr">Actions</span></th></tr></thead>
               <tbody>
                 {published.map((p) => (
-                  <tr key={p.id}><td><span className="stack"><strong>{p.title}</strong><span className="small muted">{p.org}</span></span></td><td data-l="Category" className="small">{p.cat}</td><td data-l="Region" className="small">{p.region}</td><td data-l="Impact" className="small strong">{p.impact}</td><td data-l="Published" className="small">{p.when}</td><td><div className="acts"><a className="btn btn-g" href={`/case-studies/${p.slug}`} target="_blank" rel="noopener">View</a><Link className="btn btn-g" href={`/admin/case-studies/${p.id}`}>Edit</Link><button className="btn btn-g" disabled={pending} onClick={() => unpublish(p.id)}>Unpublish</button></div></td></tr>
+                  <tr key={p.id}><td><span className="stack"><strong>{p.title}</strong><span className="small muted">{p.org}</span></span></td><td data-l="Type" className="small">{p.kind}</td><td data-l="Category" className="small">{p.cat}</td><td data-l="Impact" className="small strong">{p.impact}</td><td data-l="Published" className="small">{p.when}</td><td><div className="acts"><a className="btn btn-g" href={`/case-studies/${p.slug}`} target="_blank" rel="noopener">View</a><Link className="btn btn-g" href={`/admin/case-studies/${p.id}`}>Edit</Link><button className="btn btn-g" disabled={pending} onClick={() => unpublish(p.id)}>Unpublish</button></div></td></tr>
                 ))}
               </tbody>
             </table>
@@ -182,11 +182,11 @@ export function CaseQueue({ initialTab, queue, published, other }: { initialTab:
           {other.length > 0 && (
             <table className="atbl m">
               <caption className="sr">Draft, returned and rejected case studies</caption>
-              <thead><tr><th scope="col">Case study</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Last changed</th><th scope="col"><span className="sr">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">Case study</th><th scope="col">Type</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Last changed</th><th scope="col"><span className="sr">Actions</span></th></tr></thead>
               <tbody>
                 {other.map((o) => (
                   <tr key={o.id}>
-                    <td><span className="stack"><strong>{o.title}</strong><span className="small muted">{o.org}</span></span></td><td data-l="Category" className="small">{o.cat}</td><td data-l="Status"><span className={o.statusCls}>{o.status}</span></td><td data-l="Last changed" className="small">{o.when}</td>
+                    <td><span className="stack"><strong>{o.title}</strong><span className="small muted">{o.org}</span></span></td><td data-l="Type" className="small">{o.kind}</td><td data-l="Category" className="small">{o.cat}</td><td data-l="Status"><span className={o.statusCls}>{o.status}</span></td><td data-l="Last changed" className="small">{o.when}</td>
                     <td>
                       {askDelete === o.id ? (
                         <div className="acts"><button className="btn btn-danger" disabled={pending} onClick={() => remove(o.id)}>Delete</button><button className="btn btn-g" onClick={() => setAskDelete(null)}>Cancel</button></div>

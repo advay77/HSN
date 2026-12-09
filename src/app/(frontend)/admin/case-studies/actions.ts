@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
-import { CASE_CATEGORIES, CASE_REGIONS } from '@/collections/CaseStudies'
+import { CASE_CATEGORIES, CASE_KINDS, type CaseKind } from '@/collections/CaseStudies'
 import { requireAdmin } from '@/lib/admin/auth'
 import { uploadToMedia } from '@/lib/admin/media'
 import { sendCaseReviewEmail } from '@/lib/admin/notify'
@@ -86,11 +86,11 @@ export async function deleteCaseStudy(id: number): Promise<{ ok: boolean }> {
 // ---------- editor ----------
 
 export type CaseForm = {
+  kind: CaseKind
   title: string
   slug: string
   status: 'draft' | 'submitted' | 'published' | 'returned' | 'rejected'
   category: string
-  region: string
   country: string
   organization: string
   color: string
@@ -129,8 +129,9 @@ export async function saveCaseStudy(id: number | null, formData: FormData): Prom
 
   const errors: Record<string, string> = {}
   if (!clean(f.title)) errors.title = 'Enter a title.'
-  if (!(CASE_CATEGORIES as readonly string[]).includes(f.category)) errors.category = 'Choose a category.'
-  if (f.region && !(CASE_REGIONS as readonly string[]).includes(f.region)) errors.region = 'Choose a region.'
+  const kind: CaseKind = (CASE_KINDS as readonly string[]).includes(f.kind) ? f.kind : 'case-study'
+  // Category is optional; an unknown value is saved as none.
+  const category = (CASE_CATEGORIES as readonly string[]).includes(f.category) ? (f.category as (typeof CASE_CATEGORIES)[number]) : null
   if (!clean(f.summary)) errors.summary = 'Enter a short summary.'
   if (f.submittedBy?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.submittedBy.email.trim())) errors.email = 'Enter a valid email address.'
   f.impacts.forEach((imp, i) => {
@@ -153,13 +154,14 @@ export async function saveCaseStudy(id: number | null, formData: FormData): Prom
   } catch (e) {
     return { ok: false, errors: { form: e instanceof Error ? e.message : 'The file could not be uploaded.' } }
   }
+  if (kind === 'poster' && !imageId) return { ok: false, errors: { poster: 'Upload the poster image.' } }
 
   const data = {
+    kind,
     title: clean(f.title, 300),
     slug: clean(f.slug, 120) || undefined,
     status: f.status,
-    category: f.category as (typeof CASE_CATEGORIES)[number],
-    region: (f.region || null) as (typeof CASE_REGIONS)[number] | null,
+    category,
     country: clean(f.country, 120) || null,
     organization: clean(f.organization, 300) || null,
     color: (COLORS.includes(f.color as (typeof COLORS)[number]) ? f.color : '#134E5E') as (typeof COLORS)[number],

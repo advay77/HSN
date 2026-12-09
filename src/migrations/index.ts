@@ -23,6 +23,7 @@ import * as migration_20261119_140100_library_checklist_row from './20261119_140
 import * as migration_20261122_160000_webinar_certificates from './20261122_160000_webinar_certificates';
 import * as migration_20261122_231500_webinar_certificate_number from './20261122_231500_webinar_certificate_number';
 import * as migration_20261126_120000_webinars from './20261126_120000_webinars';
+import * as migration_20261209_120000_case_study_posters from './20261209_120000_case_study_posters';
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20261126_120000_webinars.up,
     down: migration_20261126_120000_webinars.down,
     name: '20261126_120000_webinars',
+  },
+  {
+    up: migration_20261209_120000_case_study_posters.up,
+    down: migration_20261209_120000_case_study_posters.down,
+    name: '20261209_120000_case_study_posters',
   },
 ];
