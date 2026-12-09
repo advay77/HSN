@@ -20,7 +20,6 @@ type Fields = {
   country: string
   title: string
   category: string
-  region: string
   summary: string
   patientSafety: string
   measures: { value: string; unit: string }[]
@@ -28,7 +27,7 @@ type Fields = {
   noPatientData: boolean
 }
 const EMPTY: Fields = {
-  name: '', email: '', organization: '', country: '', title: '', category: '', region: 'India',
+  name: '', email: '', organization: '', country: '', title: '', category: '',
   summary: '', patientSafety: '', measures: [{ value: '', unit: UNITS[0]! }], permission: false, noPatientData: false,
 }
 const fmtSize = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
@@ -73,7 +72,7 @@ export function SubmitCaseForm() {
   const onSubmit = (ev: React.FormEvent) => {
     ev.preventDefault()
     const fd = new FormData()
-    for (const k of ['name', 'email', 'organization', 'country', 'title', 'category', 'region', 'summary', 'patientSafety'] as const) fd.set(k, f[k])
+    for (const k of ['name', 'email', 'organization', 'country', 'title', 'category', 'summary', 'patientSafety'] as const) fd.set(k, f[k])
     f.measures.forEach((m) => { fd.append('measureValue', m.value); fd.append('measureUnit', m.unit) })
     if (f.permission) fd.set('permission', 'on')
     if (f.noPatientData) fd.set('noPatientData', 'on')

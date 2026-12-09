@@ -354,6 +354,7 @@ export interface Media {
  */
 export interface CaseStudy {
   id: number;
+  kind: 'case-study' | 'poster';
   title: string;
   /**
    * Filled from the title if left empty.
@@ -371,7 +372,6 @@ export interface CaseStudy {
   reviewedAt?: string | null;
   category?:
     ('Energy & Decarbonization' | 'Clinical Care & SusQI' | 'Waste Minimization' | 'Procurement & Logistics') | null;
-  region?: ('India' | 'GCC' | 'International') | null;
   country?: string | null;
   organization?: string | null;
   color?: ('#134E5E' | '#4FAE4E' | '#5BC0E3' | '#0B6B3A') | null;
@@ -428,7 +428,7 @@ export interface CaseStudy {
       }[]
     | null;
   /**
-   * Shown after the first section.
+   * For a poster: the poster itself, shown on its page.
    */
   image?: (number | null) | Media;
   imageCaption?: string | null;
@@ -1166,6 +1166,7 @@ export interface CoursesSelect<T extends boolean = true> {
  * via the `definition` "case-studies_select".
  */
 export interface CaseStudiesSelect<T extends boolean = true> {
+  kind?: T;
   title?: T;
   slug?: T;
   status?: T;
@@ -1173,7 +1174,6 @@ export interface CaseStudiesSelect<T extends boolean = true> {
   reviewNote?: T;
   reviewedAt?: T;
   category?: T;
-  region?: T;
   country?: T;
   organization?: T;
   color?: T;

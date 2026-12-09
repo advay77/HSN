@@ -15,11 +15,11 @@ export function toForm(cs: CaseStudy): CaseForm {
     .map((a) => (typeof a === 'object' && a ? Number(a.id) : Number(a)))
     .filter((n) => Number.isFinite(n))
   return {
+    kind: cs.kind === 'poster' ? 'poster' : 'case-study',
     title: cs.title,
     slug: cs.slug || '',
     status: cs.status,
     category: cs.category ?? '',
-    region: cs.region || '',
     country: cs.country || '',
     organization: cs.organization || '',
     color: cs.color || '#134E5E',

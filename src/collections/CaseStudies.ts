@@ -12,7 +12,9 @@ export const CASE_CATEGORIES = [
   'Procurement & Logistics',
 ] as const
 
-export const CASE_REGIONS = ['India', 'GCC', 'International'] as const
+// A case study is the full write-up; a poster is a single image (e.g. a conference poster), with an optional PDF.
+export const CASE_KINDS = ['case-study', 'poster'] as const
+export type CaseKind = (typeof CASE_KINDS)[number]
 
 // Case studies: written by HSN in the admin panel, or sent from the public "Submit a case study" form
 // (those arrive as "Submitted" and only appear on the site once an admin publishes them).
@@ -27,6 +29,17 @@ export const CaseStudies: CollectionConfig = {
   },
   defaultSort: '-publishedAt',
   fields: [
+    {
+      name: 'kind',
+      label: 'Type',
+      type: 'select',
+      required: true,
+      defaultValue: 'case-study',
+      options: [
+        { label: 'Case study', value: 'case-study' },
+        { label: 'Poster', value: 'poster' },
+      ],
+    },
     { name: 'title', type: 'text', required: true },
     slugField('title'),
     {
@@ -57,7 +70,6 @@ export const CaseStudies: CollectionConfig = {
       fields: [
         // Optional: members no longer choose it on the submit form; the HSN team sets it while reviewing.
         { name: 'category', type: 'select', options: [...CASE_CATEGORIES] },
-        { name: 'region', type: 'select', options: [...CASE_REGIONS] },
         { name: 'country', type: 'text' },
       ],
     },
@@ -128,7 +140,7 @@ export const CaseStudies: CollectionConfig = {
       name: 'image',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Shown after the first section.' },
+      admin: { description: 'For a poster: the poster itself, shown on its page.' },
     },
     { name: 'imageCaption', type: 'text' },
     {
