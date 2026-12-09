@@ -127,6 +127,7 @@ export function SiteTextAdmin({ initial }: { initial: SiteCopy }) {
     ['courses', 'Courses'], ['services', 'Services'], ['resources', 'Resources menu name'], ['casesBlurb', 'Case studies subtitle'],
     ['library', 'Library'], ['libraryBlurb', 'Library subtitle'], ['webinars', 'Webinars'], ['webinarsBlurb', 'Webinars subtitle'], ['join', 'Join button'],
     ['whatsapp', 'WhatsApp link'], ['whatsappBlurb', 'WhatsApp subtitle'], ['linkedin', 'LinkedIn link'], ['linkedinBlurb', 'LinkedIn subtitle'],
+    ['youtube', 'YouTube link'], ['youtubeBlurb', 'YouTube subtitle'],
     ['membership', 'Membership'], ['membershipBlurb', 'Membership subtitle'], ['involved', 'Get Involved'], ['involvedBlurb', 'Get Involved subtitle'],
     ['login', 'Log in'], ['myHsn', 'My HSN'], ['dashboard', 'My dashboard'], ['logout', 'Log out'], ['joinShort', 'Join heading on small screens'], ['logo1', 'Logo line 1'], ['logo2', 'Logo line 2'],
   ]

@@ -21,6 +21,8 @@ export type NavCopy = {
   whatsappBlurb: string
   linkedin: string
   linkedinBlurb: string
+  youtube: string
+  youtubeBlurb: string
   membership: string
   membershipBlurb: string
   involved: string
@@ -300,6 +302,7 @@ Today, HSN connects healthcare leaders, quality and patient safety professionals
     webinars: 'Webinars', webinarsBlurb: 'Talks and Recordings from HSN Experts',
     join: 'Join HSN', whatsapp: 'Join WhatsApp Group', whatsappBlurb: 'Opens WhatsApp',
     linkedin: 'Follow on LinkedIn', linkedinBlurb: 'Opens LinkedIn',
+    youtube: 'Watch on YouTube', youtubeBlurb: 'Opens YouTube',
     membership: 'Membership', membershipBlurb: 'Plans and How to Join', involved: 'Get Involved', involvedBlurb: 'Ways to Take Part',
     login: 'Log in', myHsn: 'My HSN', dashboard: 'My dashboard', logout: 'Log out', joinShort: 'Join', logo1: 'HEALTHCARE', logo2: 'SUSTAINABILITY NETWORK',
   },
