@@ -186,7 +186,7 @@ export function CaseEditor({
                   <button key={k} type="button" className={f.kind === k ? 'on' : ''} aria-pressed={f.kind === k} onClick={() => set('kind', k)}>{label}</button>
                 ))}
               </div>
-              <span className="hint">{isPoster ? 'A poster is one image (with an optional PDF). Upload it in the “Poster file” tab.' : 'A case study has the full write-up: measured impact, sections and lessons.'}</span>
+              <span className="hint">{isPoster ? 'A poster can include an optional image and PDF. Add them in the “Poster file” tab.' : 'A case study has the full write-up: measured impact, sections and lessons.'}</span>
             </div>
             <div className="fld"><label className="lbl" htmlFor="cs-t">Title <span className="req">*</span></label><input className={errors.title ? 'inp err' : 'inp'} id="cs-t" value={f.title} onChange={val((v) => set('title', v))} /><ErrorText>{errors.title}</ErrorText></div>
             <div className="grid c2" style={{ gap: '20px' }}>
@@ -292,7 +292,7 @@ export function CaseEditor({
         <div className="stack g24" style={{ maxWidth: '900px' }}>
           <fieldset className="cb-fs">
             <legend>Poster</legend>
-            <FilePicker label="Poster image" hint="JPG or PNG. Shown full width on the poster’s page; visitors can open it at full size." accept="image/*" current={img} chosen={image} onChoose={(file) => { setImage(file); setDirty(true) }} onRemove={() => { setImage(null); setImg(null); setDirty(true) }} />
+            <FilePicker label="Poster image (optional)" hint="JPG or PNG. Shown full width on the poster’s page; visitors can open it at full size." accept="image/*" current={img} chosen={image} onChoose={(file) => { setImage(file); setDirty(true) }} onRemove={() => { setImage(null); setImg(null); setDirty(true) }} />
             <ErrorText>{errors.poster}</ErrorText>
           </fieldset>
           <fieldset className="cb-fs">

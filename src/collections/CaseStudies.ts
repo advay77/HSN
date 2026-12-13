@@ -12,7 +12,7 @@ export const CASE_CATEGORIES = [
   'Procurement & Logistics',
 ] as const
 
-// A case study is the full write-up; a poster is a single image (e.g. a conference poster), with an optional PDF.
+// A case study is the full write-up; a poster is a shorter page (e.g. a conference poster), with an optional image and PDF.
 export const CASE_KINDS = ['case-study', 'poster'] as const
 export type CaseKind = (typeof CASE_KINDS)[number]
 
@@ -140,7 +140,7 @@ export const CaseStudies: CollectionConfig = {
       name: 'image',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'For a poster: the poster itself, shown on its page.' },
+      admin: { description: 'Optional. For a poster: the poster itself, shown on its page.' },
     },
     { name: 'imageCaption', type: 'text' },
     {

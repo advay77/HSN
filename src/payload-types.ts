@@ -428,7 +428,7 @@ export interface CaseStudy {
       }[]
     | null;
   /**
-   * For a poster: the poster itself, shown on its page.
+   * Optional. For a poster: the poster itself, shown on its page.
    */
   image?: (number | null) | Media;
   imageCaption?: string | null;

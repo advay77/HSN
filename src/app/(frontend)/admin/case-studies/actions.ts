@@ -154,8 +154,6 @@ export async function saveCaseStudy(id: number | null, formData: FormData): Prom
   } catch (e) {
     return { ok: false, errors: { form: e instanceof Error ? e.message : 'The file could not be uploaded.' } }
   }
-  if (kind === 'poster' && !imageId) return { ok: false, errors: { poster: 'Upload the poster image.' } }
-
   const data = {
     kind,
     title: clean(f.title, 300),
